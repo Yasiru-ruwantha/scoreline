@@ -20,3 +20,17 @@ export async function searchTeams(query: string): Promise<Team[]> {
   // The API sends { teams: null } for no results, so normalise it to [].
   return data.teams ?? [];
 }
+
+// List every team in a league (the free key returns up to 10).
+// Used for the default list shown before the user searches.
+export async function getLeagueTeams(league: string): Promise<Team[]> {
+  const url = `${BASE_URL}/search_all_teams.php?l=${encodeURIComponent(league)}`;
+
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new Error(`Request failed with status ${response.status}`);
+  }
+
+  const data: SearchTeamsResponse = await response.json();
+  return data.teams ?? [];
+}
