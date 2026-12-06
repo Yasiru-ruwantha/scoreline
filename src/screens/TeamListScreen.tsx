@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Button,
@@ -7,13 +7,13 @@ import {
   Text,
   View,
 } from 'react-native';
-import { getLeagueTeams, searchTeams } from '../api/sportsApi';
+import { getDefaultTeams, searchTeams } from '../api/sportsApi';
+import FilterChips from '../components/FilterChips';
 import SearchBar from '../components/SearchBar';
 import TeamCard from '../components/TeamCard';
 import useDebounce from '../hooks/useDebounce';
 import { Team } from '../types';
 
-const DEFAULT_LEAGUE = 'English Premier League';
 const DEBOUNCE_MS = 400;
 
 function TeamListScreen() {
@@ -28,6 +28,9 @@ function TeamListScreen() {
   const [query, setQuery] = useState('');
   const debouncedQuery = useDebounce(query.trim(), DEBOUNCE_MS);
 
+  // null means "All"; otherwise the sport whose chip is selected.
+  const [selectedSport, setSelectedSport] = useState<string | null>(null);
+
   useEffect(() => {
     // Stale-response guard: the cleanup below flips this to true when the
     // query changes, so an old, slow request can't overwrite newer results.
@@ -39,7 +42,7 @@ function TeamListScreen() {
       try {
         const result = debouncedQuery
           ? await searchTeams(debouncedQuery)
-          : await getLeagueTeams(DEFAULT_LEAGUE);
+          : await getDefaultTeams();
         if (!cancelled) {
           setTeams(result);
         }
@@ -60,10 +63,37 @@ function TeamListScreen() {
     };
   }, [debouncedQuery, retryCount]);
 
+  // Chips are built from the current results: unique sports, no hardcoding.
+  const sports = useMemo(
+    () => [...new Set(teams.map(team => team.strSport))],
+    [teams],
+  );
+
+  // If a new search removes the selected sport, fall back to "All"
+  // so the list can't be filtered by a chip that no longer exists.
+  const activeSport =
+    selectedSport && sports.includes(selectedSport) ? selectedSport : null;
+
+  // Filtering happens on the device: instant, no extra API call.
+  const visibleTeams = useMemo(
+    () =>
+      activeSport ? teams.filter(t => t.strSport === activeSport) : teams,
+    [teams, activeSport],
+  );
+
   return (
     <View style={styles.container}>
       {/* Always rendered, so the keyboard stays open while results reload. */}
       <SearchBar value={query} onChangeText={setQuery} />
+
+      {/* Only worth showing when there is something to choose between. */}
+      {!loading && !error && sports.length > 1 && (
+        <FilterChips
+          sports={sports}
+          selected={activeSport}
+          onSelect={setSelectedSport}
+        />
+      )}
 
       {loading ? (
         <View style={styles.center}>
@@ -76,7 +106,7 @@ function TeamListScreen() {
         </View>
       ) : (
         <FlatList
-          data={teams}
+          data={visibleTeams}
           keyExtractor={team => team.idTeam}
           renderItem={({ item }) => <TeamCard team={item} />}
           contentContainerStyle={styles.list}

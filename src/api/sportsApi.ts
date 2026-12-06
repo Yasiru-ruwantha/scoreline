@@ -34,3 +34,21 @@ export async function getLeagueTeams(league: string): Promise<Team[]> {
   const data: SearchTeamsResponse = await response.json();
   return data.teams ?? [];
 }
+
+// Leagues shown before the user searches. Each belongs to a different sport,
+// which gives the filter chips something meaningful to filter on.
+// (NFL was tried but the free key returns an error for it.)
+export const DEFAULT_LEAGUES = [
+  'English Premier League', // Soccer
+  'NBA', // Basketball
+  'Indian Premier League', // Cricket
+  'Super Rugby', // Rugby
+];
+
+// Load all default leagues at the same time and join them into one list.
+// Promise.all starts every request together, so it takes about as long as one.
+// If any single request fails, the whole call rejects.
+export async function getDefaultTeams(): Promise<Team[]> {
+  const lists = await Promise.all(DEFAULT_LEAGUES.map(getLeagueTeams));
+  return lists.flat();
+}
