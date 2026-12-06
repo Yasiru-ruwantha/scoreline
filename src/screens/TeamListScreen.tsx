@@ -7,17 +7,21 @@ import {
   Text,
   View,
 } from 'react-native';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { getDefaultTeams, searchTeams } from '../api/sportsApi';
 import EmptyState from '../components/EmptyState';
 import FilterChips from '../components/FilterChips';
 import SearchBar from '../components/SearchBar';
 import TeamCard from '../components/TeamCard';
 import useDebounce from '../hooks/useDebounce';
+import { RootStackParamList } from '../navigation/types';
 import { Team } from '../types';
 
 const DEBOUNCE_MS = 400;
 
-function TeamListScreen() {
+type Props = NativeStackScreenProps<RootStackParamList, 'TeamList'>;
+
+function TeamListScreen({ navigation }: Props) {
   const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -140,7 +144,12 @@ function TeamListScreen() {
         <FlatList
           data={visibleTeams}
           keyExtractor={team => team.idTeam}
-          renderItem={({ item }) => <TeamCard team={item} />}
+          renderItem={({ item }) => (
+            <TeamCard
+              team={item}
+              onPress={team => navigation.navigate('TeamDetail', { team })}
+            />
+          )}
           ListEmptyComponent={emptyState}
           contentContainerStyle={styles.list}
           keyboardShouldPersistTaps="handled"
