@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { getDefaultTeams, searchTeams } from '../api/sportsApi';
+import EmptyState from '../components/EmptyState';
 import FilterChips from '../components/FilterChips';
 import SearchBar from '../components/SearchBar';
 import TeamCard from '../components/TeamCard';
@@ -81,6 +82,37 @@ function TeamListScreen() {
     [teams, activeSport],
   );
 
+  // Pick the empty-state text by *why* the list is empty. Uses the debounced
+  // query so the message doesn't flicker while the user is still typing.
+  // Search takes priority: clearing it is the first thing worth trying.
+  let emptyState: React.JSX.Element;
+  if (debouncedQuery) {
+    emptyState = (
+      <EmptyState
+        title={`No teams found for "${debouncedQuery}"`}
+        message="Check the spelling or try a different name."
+        actionLabel="Clear search"
+        onAction={() => setQuery('')}
+      />
+    );
+  } else if (activeSport) {
+    emptyState = (
+      <EmptyState
+        title={`No ${activeSport} teams here`}
+        message="Try another sport."
+        actionLabel="Show all"
+        onAction={() => setSelectedSport(null)}
+      />
+    );
+  } else {
+    emptyState = (
+      <EmptyState
+        title="No teams available"
+        message="Try searching for a team by name."
+      />
+    );
+  }
+
   return (
     <View style={styles.container}>
       {/* Always rendered, so the keyboard stays open while results reload. */}
@@ -109,6 +141,7 @@ function TeamListScreen() {
           data={visibleTeams}
           keyExtractor={team => team.idTeam}
           renderItem={({ item }) => <TeamCard team={item} />}
+          ListEmptyComponent={emptyState}
           contentContainerStyle={styles.list}
           keyboardShouldPersistTaps="handled"
         />
