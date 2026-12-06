@@ -1,0 +1,22 @@
+import { SearchTeamsResponse, Team } from '../types';
+
+// "123" is TheSportsDB's free public test key (the old key "3" was disabled).
+const BASE_URL = 'https://www.thesportsdb.com/api/v1/json/123';
+
+// Search teams by name. Always resolves to an array:
+// an empty array means "no matches", and errors are thrown to the caller.
+export async function searchTeams(query: string): Promise<Team[]> {
+  const url = `${BASE_URL}/searchteams.php?t=${encodeURIComponent(query)}`;
+
+  const response = await fetch(url);
+
+  // fetch only rejects on network failure; HTTP errors (404, 500...) must be checked by hand.
+  if (!response.ok) {
+    throw new Error(`Request failed with status ${response.status}`);
+  }
+
+  const data: SearchTeamsResponse = await response.json();
+
+  // The API sends { teams: null } for no results, so normalise it to [].
+  return data.teams ?? [];
+}
