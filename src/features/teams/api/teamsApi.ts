@@ -3,6 +3,19 @@ import { SearchTeamsResponse, Team } from '../types';
 // "123" is TheSportsDB's free public test key (the old key "3" was disabled).
 const BASE_URL = 'https://www.thesportsdb.com/api/v1/json/123';
 
+// TheSportsDB's free key allows only ~30 requests per minute. Going over it
+// returns HTTP 429, which the screens show as a specific "wait a moment" message.
+export const RATE_LIMITED = 'RATE_LIMITED';
+
+function assertOk(response: Response) {
+  if (response.status === 429) {
+    throw new Error(RATE_LIMITED);
+  }
+  if (!response.ok) {
+    throw new Error(`Request failed with status ${response.status}`);
+  }
+}
+
 // Search teams by name. Always resolves to an array:
 // an empty array means "no matches", and errors are thrown to the caller.
 export async function searchTeams(query: string): Promise<Team[]> {
@@ -11,9 +24,7 @@ export async function searchTeams(query: string): Promise<Team[]> {
   const response = await fetch(url);
 
   // fetch only rejects on network failure; HTTP errors (404, 500...) must be checked by hand.
-  if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`);
-  }
+  assertOk(response);
 
   const data: SearchTeamsResponse = await response.json();
 
@@ -27,9 +38,7 @@ export async function getLeagueTeams(league: string): Promise<Team[]> {
   const url = `${BASE_URL}/search_all_teams.php?l=${encodeURIComponent(league)}`;
 
   const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`);
-  }
+  assertOk(response);
 
   const data: SearchTeamsResponse = await response.json();
   return data.teams ?? [];
@@ -51,4 +60,16 @@ export const DEFAULT_LEAGUES = [
 export async function getDefaultTeams(): Promise<Team[]> {
   const lists = await Promise.all(DEFAULT_LEAGUES.map(getLeagueTeams));
   return lists.flat();
+}
+
+// Look up ONE team by its id (used by the Details screen, which only
+// receives an id). Returns null when the id does not exist.
+export async function getTeamById(id: string): Promise<Team | null> {
+  const url = `${BASE_URL}/lookupteam.php?id=${encodeURIComponent(id)}`;
+
+  const response = await fetch(url);
+  assertOk(response);
+
+  const data: SearchTeamsResponse = await response.json();
+  return data.teams?.[0] ?? null;
 }

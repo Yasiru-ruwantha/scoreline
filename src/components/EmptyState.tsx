@@ -1,38 +1,41 @@
 import React from 'react';
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Feather from '@react-native-vector-icons/feather';
+import { colors, spacing, typography } from '../theme';
+import AppButton from './AppButton';
 
 type Props = {
   title: string;
   message: string;
+  icon?: React.ComponentProps<typeof Feather>['name'];
   actionLabel?: string; // button text; the button is hidden when omitted
   onAction?: () => void;
 };
 
-// Shown when a search or filter matches nothing. Purely presentational:
-// the parent decides which text and action to pass in.
-function EmptyState({ title, message, actionLabel, onAction }: Props) {
+// Shown when a search, filter or list has nothing to show. Purely
+// presentational: the parent decides the text and the action.
+function EmptyState({ title, message, icon = 'search', actionLabel, onAction }: Props) {
   return (
     <View style={styles.container}>
-      <Text style={styles.icon}>🔍</Text>
+      <Feather name={icon} size={40} color={colors.textSecondary} />
       <Text style={styles.title}>{title}</Text>
       <Text style={styles.message}>{message}</Text>
       {actionLabel && onAction ? (
-        <Button title={actionLabel} onPress={onAction} />
+        <AppButton title={actionLabel} onPress={onAction} variant="secondary" />
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 },
-  icon: { fontSize: 40, marginBottom: 12 },
-  title: { fontSize: 18, fontWeight: '600', color: '#111827', textAlign: 'center' },
+  container: { alignItems: 'center', paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl },
+  title: { ...typography.heading, color: colors.textPrimary, textAlign: 'center', marginTop: spacing.md },
   message: {
-    fontSize: 14,
-    color: '#6b7280',
+    ...typography.body,
+    color: colors.textSecondary,
     textAlign: 'center',
-    marginTop: 6,
-    marginBottom: 12,
+    marginTop: spacing.xs,
+    marginBottom: spacing.lg,
   },
 });
 

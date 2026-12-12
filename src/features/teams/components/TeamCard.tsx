@@ -1,5 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors, radius, spacing, typography } from '../../../theme';
+import FavouriteButton from '../../favourites/FavouriteButton';
 import { Team } from '../types';
 
 type Props = {
@@ -7,7 +9,7 @@ type Props = {
   onPress: (team: Team) => void;
 };
 
-// One row in the team list: badge on the left, text on the right.
+// One row in a team list: badge, text, and a favourite heart on the right.
 function TeamCard({ team, onPress }: Props) {
   return (
     <Pressable
@@ -26,6 +28,7 @@ function TeamCard({ team, onPress }: Props) {
         <Text style={styles.meta}>{team.strLeague}</Text>
         <Text style={styles.meta}>{team.strCountry}</Text>
       </View>
+      <FavouriteButton team={team} />
     </Pressable>
   );
 }
@@ -34,17 +37,17 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#ffffff',
-    borderRadius: 12,
-    padding: 12,
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: spacing.md,
     marginBottom: 10,
   },
   cardPressed: { opacity: 0.7 },
   badge: { width: 56, height: 56, resizeMode: 'contain' },
-  badgePlaceholder: { backgroundColor: '#e5e7eb', borderRadius: 28 },
-  info: { flex: 1, marginLeft: 12 },
-  name: { fontSize: 17, fontWeight: '600', color: '#111827' },
-  meta: { fontSize: 13, color: '#6b7280', marginTop: 2 },
+  badgePlaceholder: { backgroundColor: colors.placeholder, borderRadius: 28 },
+  info: { flex: 1, marginLeft: spacing.md },
+  name: { ...typography.heading, fontSize: 17, color: colors.textPrimary },
+  meta: { ...typography.caption, color: colors.textSecondary, marginTop: 2 },
 });
 
 export default TeamCard;

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { MIN_TOUCH, colors, radius, spacing, typography } from '../../../theme';
 
 type Props = {
   sports: string[]; // the sports to show as chips
@@ -38,9 +39,7 @@ function Chip({ label, active, onPress }: ChipProps) {
       style={[styles.chip, active && styles.chipActive]}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}>
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>
-        {label}
-      </Text>
+      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
     </Pressable>
   );
 }
@@ -48,17 +47,18 @@ function Chip({ label, active, onPress }: ChipProps) {
 const styles = StyleSheet.create({
   // flexGrow: 0 stops the ScrollView stretching to fill the screen height.
   scroll: { flexGrow: 0 },
-  row: { paddingHorizontal: 16, paddingVertical: 12 },
+  row: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    backgroundColor: '#ffffff',
-    marginRight: 8,
+    minHeight: MIN_TOUCH,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    marginRight: spacing.sm,
   },
-  chipActive: { backgroundColor: '#111827' },
-  chipText: { fontSize: 14, color: '#374151' },
-  chipTextActive: { color: '#ffffff' },
+  chipActive: { backgroundColor: colors.primary },
+  chipText: { ...typography.body, color: colors.textPrimary },
+  chipTextActive: { color: colors.textOnDark },
 });
 
 export default FilterChips;
