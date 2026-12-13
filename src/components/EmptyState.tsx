@@ -1,8 +1,10 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Feather from '@react-native-vector-icons/feather';
-import { colors, spacing, typography } from '../theme';
+import { spacing, typography } from '../theme';
 import AppButton from './AppButton';
+import type { Colors } from '../theme';
+import { useTheme, useThemedStyles } from '../theme/useTheme';
 
 type Props = {
   title: string;
@@ -15,6 +17,8 @@ type Props = {
 // Shown when a search, filter or list has nothing to show. Purely
 // presentational: the parent decides the text and the action.
 function EmptyState({ title, message, icon = 'search', actionLabel, onAction }: Props) {
+  const { colors } = useTheme();
+  const styles = useThemedStyles(makeStyles);
   return (
     <View style={styles.container}>
       <Feather name={icon} size={40} color={colors.textSecondary} />
@@ -27,16 +31,17 @@ function EmptyState({ title, message, icon = 'search', actionLabel, onAction }: 
   );
 }
 
-const styles = StyleSheet.create({
-  container: { alignItems: 'center', paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl },
-  title: { ...typography.heading, color: colors.textPrimary, textAlign: 'center', marginTop: spacing.md },
-  message: {
-    ...typography.body,
-    color: colors.textSecondary,
-    textAlign: 'center',
-    marginTop: spacing.xs,
-    marginBottom: spacing.lg,
-  },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: { alignItems: 'center', paddingVertical: spacing.xxl, paddingHorizontal: spacing.xl },
+    title: { ...typography.heading, color: colors.textPrimary, textAlign: 'center', marginTop: spacing.md },
+    message: {
+      ...typography.body,
+      color: colors.textSecondary,
+      textAlign: 'center',
+      marginTop: spacing.xs,
+      marginBottom: spacing.lg,
+    },
+  });
 
 export default EmptyState;

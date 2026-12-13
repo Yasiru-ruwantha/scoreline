@@ -6,6 +6,8 @@ import favouritesReducer, {
 import { saveFavourites } from '../features/favourites/favouritesStorage';
 import { Team } from '../features/teams/types';
 import { teamsQueryApi } from '../features/teams/api/teamsQueryApi';
+import themeReducer, { ThemeMode, toggleTheme } from '../theme/themeSlice';
+import { saveThemeMode } from '../theme/themeStorage';
 
 // Listener middleware: runs a side effect after a given action.
 // Here: every time a favourite is toggled, save the new list to the device
@@ -19,11 +21,21 @@ listener.startListening({
   },
 });
 
+// Same idea for the theme: remember the choice after a restart.
+listener.startListening({
+  actionCreator: toggleTheme,
+  effect: async (_action, api) => {
+    const state = api.getState() as { theme: { mode: ThemeMode } };
+    await saveThemeMode(state.theme.mode);
+  },
+});
+
 export function makeStore() {
   return configureStore({
     reducer: {
       auth: authReducer,
       favourites: favouritesReducer,
+      theme: themeReducer,
       [teamsQueryApi.reducerPath]: teamsQueryApi.reducer,
     },
     middleware: getDefault =>

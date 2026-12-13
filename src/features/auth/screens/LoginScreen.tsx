@@ -7,13 +7,16 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import AppButton from '../../../components/AppButton';
 import FormField from '../../../components/FormField';
 import { AuthStackParamList } from '../../../navigation/types';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography } from '../../../theme';
 import { clearAuthError, login } from '../authSlice';
 import { LoginForm, loginSchema } from '../schemas';
+import type { Colors } from '../../../theme';
+import { useThemedStyles } from '../../../theme/useTheme';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Login'>;
 
 function LoginScreen({ navigation, route }: Props) {
+  const styles = useThemedStyles(makeStyles);
   const dispatch = useAppDispatch();
   const serverError = useAppSelector(state => state.auth.error);
   const [submitting, setSubmitting] = useState(false);
@@ -89,13 +92,14 @@ function LoginScreen({ navigation, route }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { padding: spacing.xl, paddingTop: spacing.xxl, backgroundColor: colors.background, flexGrow: 1 },
-  title: { ...typography.title, color: colors.textPrimary },
-  subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xl },
-  notice: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.lg },
-  serverError: { ...typography.body, color: colors.danger, marginBottom: spacing.md },
-  hint: { ...typography.caption, color: colors.textSecondary, textAlign: 'center', marginVertical: spacing.lg },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    content: { padding: spacing.xl, paddingTop: spacing.xxl, backgroundColor: colors.background, flexGrow: 1 },
+    title: { ...typography.title, color: colors.textPrimary },
+    subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xl },
+    notice: { ...typography.caption, color: colors.textSecondary, marginBottom: spacing.lg },
+    serverError: { ...typography.body, color: colors.danger, marginBottom: spacing.md },
+    hint: { ...typography.caption, color: colors.textSecondary, textAlign: 'center', marginVertical: spacing.lg },
+  });
 
 export default LoginScreen;

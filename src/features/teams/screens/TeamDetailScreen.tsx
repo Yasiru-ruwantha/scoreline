@@ -4,15 +4,18 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AppButton from '../../../components/AppButton';
 import EmptyState from '../../../components/EmptyState';
 import { RootStackParamList } from '../../../navigation/types';
-import { colors, radius, spacing, typography } from '../../../theme';
+import { radius, spacing, typography } from '../../../theme';
 import FavouriteButton from '../../favourites/FavouriteButton';
 import { useGetTeamQuery } from '../api/teamsQueryApi';
 import { teamsErrorMessage } from '../errorMessage';
+import type { Colors } from '../../../theme';
+import { useThemedStyles } from '../../../theme/useTheme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'TeamDetail'>;
 
 // Receives only a team ID and loads the team itself (as the brief requires).
 function TeamDetailScreen({ route, navigation }: Props) {
+  const styles = useThemedStyles(makeStyles);
   const { teamId } = route.params;
   const { data: team, error, isLoading, isFetching, isError, refetch } = useGetTeamQuery(teamId);
 
@@ -86,34 +89,35 @@ function TeamDetailScreen({ route, navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  screen: { backgroundColor: colors.background },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, backgroundColor: colors.background },
-  errorText: { textAlign: 'center', marginBottom: spacing.md, color: colors.danger },
-  content: { padding: spacing.xl, alignItems: 'center' },
-  favourite: { alignSelf: 'flex-end' },
-  badge: { width: 140, height: 140, resizeMode: 'contain', marginBottom: spacing.lg },
-  badgePlaceholder: { backgroundColor: colors.placeholder, borderRadius: 70 },
-  name: { ...typography.title, color: colors.textPrimary, textAlign: 'center' },
-  sub: { ...typography.body, color: colors.textSecondary, marginTop: spacing.xs, marginBottom: spacing.xl },
-  row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignSelf: 'stretch',
-    paddingVertical: 10,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.border,
-  },
-  label: { ...typography.body, color: colors.textSecondary },
-  value: { ...typography.body, color: colors.textPrimary, fontWeight: '500', flexShrink: 1, textAlign: 'right' },
-  heading: {
-    ...typography.heading,
-    alignSelf: 'flex-start',
-    color: colors.textPrimary,
-    marginTop: spacing.xl,
-    marginBottom: spacing.sm,
-  },
-  description: { ...typography.body, lineHeight: 22, color: colors.textPrimary, alignSelf: 'stretch', borderRadius: radius.md },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    screen: { backgroundColor: colors.background },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl, backgroundColor: colors.background },
+    errorText: { textAlign: 'center', marginBottom: spacing.md, color: colors.danger },
+    content: { padding: spacing.xl, alignItems: 'center' },
+    favourite: { alignSelf: 'flex-end' },
+    badge: { width: 140, height: 140, resizeMode: 'contain', marginBottom: spacing.lg },
+    badgePlaceholder: { backgroundColor: colors.placeholder, borderRadius: 70 },
+    name: { ...typography.title, color: colors.textPrimary, textAlign: 'center' },
+    sub: { ...typography.body, color: colors.textSecondary, marginTop: spacing.xs, marginBottom: spacing.xl },
+    row: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignSelf: 'stretch',
+      paddingVertical: 10,
+      borderBottomWidth: StyleSheet.hairlineWidth,
+      borderBottomColor: colors.border,
+    },
+    label: { ...typography.body, color: colors.textSecondary },
+    value: { ...typography.body, color: colors.textPrimary, fontWeight: '500', flexShrink: 1, textAlign: 'right' },
+    heading: {
+      ...typography.heading,
+      alignSelf: 'flex-start',
+      color: colors.textPrimary,
+      marginTop: spacing.xl,
+      marginBottom: spacing.sm,
+    },
+    description: { ...typography.body, lineHeight: 22, color: colors.textPrimary, alignSelf: 'stretch', borderRadius: radius.md },
+  });
 
 export default TeamDetailScreen;

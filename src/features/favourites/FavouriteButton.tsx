@@ -2,15 +2,17 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Feather from '@react-native-vector-icons/feather';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
-import { MIN_TOUCH, colors } from '../../theme';
+import { MIN_TOUCH } from '../../theme';
 import { Team } from '../teams/types';
 import { toggleFavourite } from './favouritesSlice';
+import { useTheme } from '../../theme/useTheme';
 
 type Props = { team: Team };
 
 // Heart button used on the list cards and on the Details screen.
 // It reads and updates Redux itself, so both places behave identically.
 function FavouriteButton({ team }: Props) {
+  const { colors } = useTheme();
   const dispatch = useAppDispatch();
   const isFavourite = useAppSelector(state =>
     state.favourites.items.some(t => t.idTeam === team.idTeam),

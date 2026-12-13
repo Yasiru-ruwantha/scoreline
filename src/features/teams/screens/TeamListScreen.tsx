@@ -5,17 +5,20 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import AppButton from '../../../components/AppButton';
 import EmptyState from '../../../components/EmptyState';
 import { RootStackParamList } from '../../../navigation/types';
-import { colors, spacing } from '../../../theme';
+import { spacing } from '../../../theme';
 import { useGetDefaultTeamsQuery, useSearchTeamsQuery } from '../api/teamsQueryApi';
 import FilterChips from '../components/FilterChips';
 import SearchBar from '../components/SearchBar';
 import TeamCard from '../components/TeamCard';
 import { teamsErrorMessage } from '../errorMessage';
 import useDebounce from '../hooks/useDebounce';
+import type { Colors } from '../../../theme';
+import { useThemedStyles } from '../../../theme/useTheme';
 
 const DEBOUNCE_MS = 400;
 
 function TeamListScreen() {
+  const styles = useThemedStyles(makeStyles);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
 
   // `query` updates on every keystroke (keeps the input responsive);
@@ -117,11 +120,12 @@ function TeamListScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
-  errorText: { textAlign: 'center', marginBottom: spacing.md, color: colors.danger },
-  list: { padding: spacing.lg },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
+    errorText: { textAlign: 'center', marginBottom: spacing.md, color: colors.danger },
+    list: { padding: spacing.lg },
+  });
 
 export default TeamListScreen;

@@ -5,11 +5,14 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useAppSelector } from '../../app/hooks';
 import EmptyState from '../../components/EmptyState';
 import { RootStackParamList } from '../../navigation/types';
-import { colors, spacing } from '../../theme';
+import { spacing } from '../../theme';
 import TeamCard from '../teams/components/TeamCard';
+import type { Colors } from '../../theme';
+import { useThemedStyles } from '../../theme/useTheme';
 
 // The Favourites tab: every team the user hearted (restored from storage at start-up).
 function FavouritesScreen() {
+  const styles = useThemedStyles(makeStyles);
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const favourites = useAppSelector(state => state.favourites.items);
 
@@ -39,9 +42,10 @@ function FavouritesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  list: { padding: spacing.lg },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    list: { padding: spacing.lg },
+  });
 
 export default FavouritesScreen;

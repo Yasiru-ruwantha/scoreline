@@ -7,13 +7,16 @@ import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import AppButton from '../../../components/AppButton';
 import FormField from '../../../components/FormField';
 import { AuthStackParamList } from '../../../navigation/types';
-import { colors, spacing, typography } from '../../../theme';
+import { spacing, typography } from '../../../theme';
 import { clearAuthError, register } from '../authSlice';
 import { RegisterForm, registerSchema } from '../schemas';
+import type { Colors } from '../../../theme';
+import { useThemedStyles } from '../../../theme/useTheme';
 
 type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
 
 function RegisterScreen({ navigation }: Props) {
+  const styles = useThemedStyles(makeStyles);
   const dispatch = useAppDispatch();
   const serverError = useAppSelector(state => state.auth.error);
   const [submitting, setSubmitting] = useState(false);
@@ -78,11 +81,12 @@ function RegisterScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  content: { padding: spacing.xl, backgroundColor: colors.background, flexGrow: 1 },
-  title: { ...typography.title, color: colors.textPrimary },
-  subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xl },
-  serverError: { ...typography.body, color: colors.danger, marginBottom: spacing.md },
-});
+const makeStyles = (colors: Colors) =>
+  StyleSheet.create({
+    content: { padding: spacing.xl, backgroundColor: colors.background, flexGrow: 1 },
+    title: { ...typography.title, color: colors.textPrimary },
+    subtitle: { ...typography.body, color: colors.textSecondary, marginBottom: spacing.xl },
+    serverError: { ...typography.body, color: colors.danger, marginBottom: spacing.md },
+  });
 
 export default RegisterScreen;

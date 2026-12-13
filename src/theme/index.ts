@@ -1,18 +1,35 @@
 // Single source of truth for the app's look (the brief asks for theme tokens).
 // Components import from here instead of repeating literal values.
 
-export const colors = {
+export const lightColors = {
   background: '#f3f4f6',
   surface: '#ffffff',
   textPrimary: '#111827',
   textSecondary: '#6b7280',
-  textOnDark: '#ffffff',
+  textOnPrimary: '#ffffff', // text on top of a `primary` background
   border: '#d1d5db',
   primary: '#111827',
   accent: '#ef4444', // favourite heart
   danger: '#b91c1c',
   placeholder: '#e5e7eb',
   placeholderText: '#9ca3af',
+};
+
+// Both palettes must have the same names; TypeScript checks this.
+export type Colors = typeof lightColors;
+
+export const darkColors: Colors = {
+  background: '#0b0f19',
+  surface: '#1f2937',
+  textPrimary: '#f9fafb',
+  textSecondary: '#9ca3af',
+  textOnPrimary: '#111827',
+  border: '#374151',
+  primary: '#f9fafb',
+  accent: '#f87171',
+  danger: '#fca5a5',
+  placeholder: '#374151',
+  placeholderText: '#6b7280',
 };
 
 // 4-point spacing scale.

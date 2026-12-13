@@ -1,97 +1,125 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# Scoreline
 
-# Getting Started
+A React Native discovery app for sports teams. Sign in, browse and search teams, open a team's details and save favourites.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+Built for IN3210 Mobile Applications Development, Assignment 2. Domain: **Sports**. Twist: **Smart search**.
 
-## Step 1: Start Metro
+## Features
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+- Registration and login with validation (DummyJSON); the token is kept in Keychain / Keystore
+- Team list from TheSportsDB with loading, error (with retry) and empty states
+- **Smart search:** debounced search, sport filter chips and a clear empty state
+- Team details screen that loads by ID
+- Favourites that survive an app restart
+- Bonus: dark mode toggle that is remembered after restart
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Setup
+
+You need Node 22.11 or newer and a working [React Native CLI environment](https://reactnative.dev/docs/set-up-your-environment) (JDK 17 and Android Studio for Android; Xcode and CocoaPods for iOS).
 
 ```sh
-# Using npm
+git clone https://github.com/Yasiru-ruwantha/scoreline.git
+cd scoreline
+npm install
 npm start
-
-# OR using Yarn
-yarn start
 ```
 
-## Step 2: Build and run your app
-
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
-
-### Android
+In a second terminal:
 
 ```sh
-# Using npm
+# Android (start an emulator or connect a phone first)
 npm run android
 
-# OR using Yarn
-yarn android
-```
-
-### iOS
-
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
+# iOS (macOS only)
 bundle install
-```
-
-Then, and every time you update your native dependencies, run:
-
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
+(cd ios && bundle exec pod install)
 npm run ios
-
-# OR using Yarn
-yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+No API keys or `.env` file are needed.
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+**Demo login:** `emilys` / `emilyspass`
 
-## Step 3: Modify your app
+Registration is simulated: DummyJSON accepts `POST /users/add` but does not store the user, so a newly registered account cannot log in.
 
-Now that you have successfully run the app, let's make changes!
+## Checks
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+```sh
+npm test          # Jest
+npm run lint      # ESLint
+npx tsc --noEmit  # type check
+```
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+The tests cover the validation rules, the auth, favourites and theme state, the sports API functions and the debounce hook.
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+## Screenshots
 
-## Congratulations! :tada:
+| Login | Home | Details |
+| --- | --- | --- |
+| ![Login](screenshots/login.png) | ![Home](screenshots/home.png) | ![Details](screenshots/details.png) |
 
-You've successfully run and modified your React Native App. :partying_face:
+| Favourites | Smart search | Dark mode |
+| --- | --- | --- |
+| ![Favourites](screenshots/favourites.png) | ![Smart search](screenshots/search.png) | ![Dark mode](screenshots/dark.png) |
 
-### Now what?
+## Architecture
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+```
+src/
+  app/            Redux store and typed hooks
+  navigation/     auth flow, tabs, stack and route param types
+  features/
+    auth/         API calls, slice, validation schemas, token storage, screens
+    teams/        API calls, RTK Query endpoints, components, hooks, screens
+    favourites/   slice, storage, button, screen
+  components/     shared UI: button, form field, empty state
+  theme/          colour, spacing and type tokens; dark mode state
+```
 
-# Troubleshooting
+API calls, state and UI are kept apart:
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+```
+screen → hook or thunk → API function → DummyJSON / TheSportsDB
+```
 
-# Learn More
+**Navigation:** signed-out users get a stack with Login and Register. Signed-in users get bottom tabs (Home, Favourites) with a team details screen on top. The navigator switches between the two from the auth state. Details receives only `teamId`.
 
-To learn more about React Native, take a look at the following resources:
+| Library | Used for |
+| --- | --- |
+| React Navigation | Auth stack, tabs, details stack |
+| Redux Toolkit and RTK Query | State and API data |
+| react-hook-form and Zod | Forms and validation |
+| react-native-keychain | Auth token |
+| AsyncStorage | Favourites and theme choice |
+| Feather icons | All icons |
+| Jest | Tests |
 
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+## State management
+
+| Data | Where it lives |
+| --- | --- |
+| Teams (list, search, details) | RTK Query |
+| Login session | Redux slice with async thunks |
+| Favourites | Redux slice, saved by listener middleware |
+| Theme | Redux slice, saved by listener middleware |
+| Search text and selected chip | Local state in the Home screen |
+
+RTK Query handles the team data because it provides loading and error flags, retry, and caching. Login, logout and session restore are one-off actions with side effects on the Keychain, so they are thunks.
+
+## Key decisions
+
+> TODO: rewrite these in your own words, then delete this line.
+
+**1. RTK Query for team data, thunks for auth.** Caching matters because TheSportsDB's free key allows only about 30 requests a minute, so results are kept for 5 minutes. RTK Query also ignores an older search response that arrives after a newer one.
+
+**2. Feature-based folders.** Each feature holds its own API calls, state and screens, and the API functions are plain `fetch` wrappers that can be tested without any UI.
+
+**3. How smart search works.** The input updates on every keystroke, but `useDebounce` passes the text on only after a 400 ms pause, so the API is called once. Filter chips are built from the sports in the current results and filter on the device, with no extra request. The empty message depends on why the list is empty.
+
+**4. Token and favourites are stored differently.** The token is a secret, so it goes in Keychain / Keystore. Favourites are not, so AsyncStorage is enough.
+
+## Limitations
+
+- The free TheSportsDB key returns at most 10 teams per league and is rate limited.
+- Favourites are stored per device, not per user.
+- The app browses teams only, not players.
